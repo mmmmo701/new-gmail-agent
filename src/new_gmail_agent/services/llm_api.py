@@ -1,20 +1,26 @@
 import enum
 
+from pytz import UnknownTimeZoneError
+
+from new_gmail_agent.ui import ui
 from new_gmail_agent.ui.ui import UI
 from new_gmail_agent.utils.email import Email
 import ollama
 import os
 import json
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from dotenv import load_dotenv
 from new_gmail_agent.ui.text_io import TextIO
-from new_gmail_agent.config import CATEGORIZATION_SCHEMA, MODEL, CATEGORIZATION_PROMPT, CATEGORY_INDEX
+from new_gmail_agent.config import CATEGORIZATION_SCHEMA, MODEL, CATEGORIZATION_PROMPT, CATEGORY_INDEX, DEBUG_MODE
 
 class Category:
     def __init__(self, name: str, probabilities: list[float]):
         self.name: str = name
         self.probabilities: list[float] = probabilities
+
+    def __str__(self):
+        return f"Category(name={self.name}, probabilities={self.probabilities})"
 
     def from_json(json_data: dict):
         name = json_data.get("category", "Unknown")
@@ -68,7 +74,9 @@ class OllamaClient:
                 continue
 
             cat: Category = Category.from_json(categorization)
+            self.ui.display_msg(f"LLM Categorization Attempt {i+1}: {cat}")
             if cat.is_category_match():
+                self.ui.display_msg(f"Category '{cat.name}' has the highest probability. Accepting this categorization.")
                 return cat.name
 
         if categorization:
@@ -111,13 +119,21 @@ class OllamaClient:
         cal.add('version', '2.0')
 
         event = Event()
-        event.add('summary', event_dict['summary'])
-        event.add('description', event_dict['description'])
-        event.add('location', event_dict['location'])
+        event.add('summary', event_dict.get('summary', 'No Title'))
+        event.add('description', event_dict.get('description', ''))
+        event.add('location', event_dict.get('location', ''))
 
         start_dt = datetime.fromisoformat(event_dict['start']['dateTime'])
         end_dt = datetime.fromisoformat(event_dict['end']['dateTime'])
-        tz = timezone(event_dict['start']['timeZone'])
+
+        try:
+            tz_str = event_dict['start'].get('timeZone', 'UTC')
+            tz = timezone(tz_str)
+        except UnknownTimeZoneError:
+            if DEBUG_MODE:
+                self.ui.display_err(f"Warning: '{tz_str}' is not a valid timezone. Defaulting to UTC.")
+            print(f"Warning: '{tz_str}' is not a valid timezone. Defaulting to UTC.")
+            tz = timezone('UTC')
 
         event.add('dtstart', tz.localize(start_dt))
         event.add('dtend', tz.localize(end_dt))

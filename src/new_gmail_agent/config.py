@@ -5,8 +5,11 @@ from dotenv import load_dotenv
 # Load environment variables from .env file
 BASE_DIR = Path(__file__).parent.parent.parent
 DOTENV_PATH = BASE_DIR / ".env"
-load_dotenv(dotenv_path=DOTENV_PATH)
 
+load_status = load_dotenv(dotenv_path=DOTENV_PATH, verbose=True)
+
+_DEBUG_MODE_STR = os.getenv("DEBUG_MODE", "False").lower()
+DEBUG_MODE = _DEBUG_MODE_STR == "true"
 
 # Google API Configuration
 CREDENTIALS_PATH = BASE_DIR / "credentials.json"
@@ -116,7 +119,7 @@ EVENT_SCHEMA = {
             "required": ["dateTime"]
         }
     },
-    "required": ["reasoning", "summary", "start", "end", "description"]
+    "required": ["reasoning", "summary", "start", "end", "location", "description"]
 }
 
 CREATE_EVENT_PROMPT = """
@@ -133,6 +136,6 @@ STEP 1: In the 'reasoning' field, explain your thought process in 1 sentence.
 STEP 2: In the 'summary' field, provide a concise title for the event.
 STEP 3: In the 'description' field, provide a detailed description of the event, including any relevant information such as agenda, participants, or special instructions.
 STEP 4: In the 'location' field, provide the location of the event if mentioned in the email. If no location is mentioned, leave this field empty.
-STEP 5: In the 'start' field, provide the start date and time of the event in ISO 8601 format (e.g., "2024-01-30T14:00:00") and the time zone (e.g., "America/New_York").
-STEP 6: In the 'end' field, provide the end date and time of the event in ISO 8601 format and the time zone. If the end time is not mentioned in the email, assume a default duration of 1 hour from the start time.
+STEP 5: In the 'start' field, provide the start date and time of the event in ISO 8601 format (e.g., "2024-01-30T14:00:00") and the time zone in IANA format (e.g., "America/New_York").
+STEP 6: In the 'end' field, provide the end date and time of the event in ISO 8601 format and the time zone in IANA format (e.g., "America/New_York"). If the end time is not mentioned in the email, assume a default duration of 1 hour from the start time.
 """

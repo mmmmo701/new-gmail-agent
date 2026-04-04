@@ -19,7 +19,7 @@ class GmailClient(GoogleClient):
     def get_emails(self, limit=5):
         results = self.service.users().messages().list(
             userId='me', 
-            q='',
+            q='in:inbox',
             maxResults=limit
         ).execute()
         messages = results.get('messages', [])

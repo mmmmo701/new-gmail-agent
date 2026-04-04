@@ -36,7 +36,7 @@ def categorize_emails(ui: UI, ollama_client: OllamaClient, emails: list[Email]) 
     for email in emails:
         category = ollama_client.categorize_email(email)
         categorized_emails[email.email_id] = category
-        ui.display_msg(f"Email '{email.subject}' categorized as '{category}'")
+        ui.display_msg(f"Email '{email.subject}' categorized as '{category}'\n\n")
     return categorized_emails
 
 def create_events(ui: UI, ollama_client: OllamaClient, emails: list[Email], categorized_emails: dict[str, str]):
@@ -47,7 +47,7 @@ def create_events(ui: UI, ollama_client: OllamaClient, emails: list[Email], cate
             if event_details:
                 event_dict = ollama_client.create_event(event_details)
                 event_ics = ollama_client.generate_ics_string(event_dict)
-                ui.display_msg(f"Created calendar event for email '{email.subject}':\n{event_ics}")
+                ui.display_msg(f"\n\nCreated calendar event for email '{email.subject}':\n{event_ics}")
             else:
                 ui.display_err(f"Failed to create event for email '{email.subject}'")
 
