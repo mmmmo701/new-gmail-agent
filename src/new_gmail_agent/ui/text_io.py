@@ -1,8 +1,11 @@
 from new_gmail_agent.ui.ui import UI
 
 class TextIO(UI):
-    def display_message(self, message: str):
+    def display_msg(self, message: str):
         print(message)
+
+    def display_err(self, error: str):
+        print(f"Error: {error}")
 
     def prompt_input(self, prompt: str) -> str:
         return input(prompt)
