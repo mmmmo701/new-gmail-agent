@@ -4,8 +4,7 @@ import json
 import uuid
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
-from src.prompts import CATEGORIZE_PROMPT, EVENT_EXTRACTION_PROMPT
-from src.ui.text_io import TextIO, Constants
+from new_gmail_agent.ui.text_io import TextIO
 
 load_dotenv()
 
@@ -18,9 +17,13 @@ class OllamaClient:
         self.event_schema = {}
 
     def categorize_email(self, email_body):
-        
+        pass
+
     def create_event(self, email_body, email_date_str=None):
+        pass
 
     def _validate_and_fix_event_data(self, data):
+        pass
 
     def _generate_ics_string(self, data):
+        pass

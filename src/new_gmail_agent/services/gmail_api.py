@@ -7,6 +7,8 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 from new_gmail_agent.ui.ui import UI
 from new_gmail_agent.config import CREDENTIALS_PATH, TOKEN_PATH, SCOPES
+from google.oauth2 import id_token
+from google.auth.transport.requests import Request
 
 class GmailClient:
     def __init__(self, ui: UI):
@@ -47,8 +49,19 @@ class GmailClient:
 
     def _save_account(self, creds):
         accounts = self._load_saved_accounts()
+        try:
+            id_info = id_token.verify_oauth2_token(
+                creds.id_token, 
+                Request(), 
+                creds.client_id
+            )
+            email = id_info.get("email")
+        except Exception as e:
+            print(f"Could not decode ID token: {e}")
+            return
+
         account_info = {
-            "email": creds.id_token.get("email"),
+            "email": email,
             "token": creds.to_json()
         }
 
@@ -102,8 +115,16 @@ class GmailClient:
             if header['name'] == name:
                 return header['value']
         return None
+    
+    def _parse_subject(self, headers) -> str:
+        subject = self._extract_header(headers, 'Subject')
+        return subject if subject else "(No Subject)"
+    
+    def _parse_from(self, headers) -> str:
+        sender = self._extract_header(headers, 'From')
+        return sender if sender else "(Unknown Sender)"
 
-    def _parse_body(self, payload):
+    def _parse_body(self, payload)-> str:
         if 'body' in payload and 'data' in payload['body']:
             return self._decode_base64(payload['body']['data'])
 
@@ -123,6 +144,6 @@ class GmailClient:
         
         return "(No content found)"
 
-    def _decode_base64(self, data):
+    def _decode_base64(self, data) -> str:
         decoded_bytes = base64.urlsafe_b64decode(data)
         return decoded_bytes.decode('utf-8')
